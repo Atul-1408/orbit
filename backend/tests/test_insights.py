@@ -1,8 +1,8 @@
 """Tests for insights and goals endpoints."""
 
-import pytest
 from datetime import datetime
 from datetime import timedelta
+
 from fastapi import status
 
 from backend.models import Goal
@@ -38,13 +38,10 @@ class TestWellnessReport:
         assert data["period"] == "monthly"
     
     def test_get_wellness_report_unauthorized(self, client):
-        """Test wellness report without authentication (public endpoint)."""
-        # Note: Currently insights endpoints don't require auth
-        # This test documents current behavior
+        """Test wellness report requires authentication."""
         response = client.get("/api/v1/insights/wellness-report")
-        
-        # Returns 200 with default data
-        assert response.status_code == status.HTTP_200_OK
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 class TestSentimentAnalysis:
@@ -113,11 +110,11 @@ class TestGoals:
         assert "id" in data
         assert "progress_percentage" in data
     
-    def test_get_goals_all(self, authorized_client, db_session):
+    def test_get_goals_all(self, authorized_client, db_session, test_user):
         """Test getting all goals."""
         # Create a test goal
         goal = Goal(
-            user_id=1,
+            user_id=test_user.id,
             title="Save Money",
             description="Save $5000",
             target_value=5000.0,
@@ -135,11 +132,11 @@ class TestGoals:
         assert isinstance(data, list)
         assert len(data) > 0
     
-    def test_get_goals_active_only(self, authorized_client, db_session):
+    def test_get_goals_active_only(self, authorized_client, db_session, test_user):
         """Test getting only active goals."""
         # Create test goals
         active_goal = Goal(
-            user_id=1,
+            user_id=test_user.id,
             title="Active Goal",
             description="Currently working on this",
             target_value=100.0,
@@ -149,7 +146,7 @@ class TestGoals:
             is_active=True,
         )
         inactive_goal = Goal(
-            user_id=1,
+            user_id=test_user.id,
             title="Inactive Goal",
             description="Completed or paused",
             target_value=100.0,
@@ -171,10 +168,10 @@ class TestGoals:
         data = response.json()
         assert all(goal["is_active"] for goal in data)
     
-    def test_get_goal_by_id(self, authorized_client, db_session):
+    def test_get_goal_by_id(self, authorized_client, db_session, test_user):
         """Test getting a specific goal by ID."""
         goal = Goal(
-            user_id=1,
+            user_id=test_user.id,
             title="Read Books",
             description="Read 20 books this year",
             target_value=20.0,
@@ -198,10 +195,10 @@ class TestGoals:
         
         assert response.status_code == status.HTTP_404_NOT_FOUND
     
-    def test_update_goal_progress(self, authorized_client, db_session):
+    def test_update_goal_progress(self, authorized_client, db_session, test_user):
         """Test updating goal progress."""
         goal = Goal(
-            user_id=1,
+            user_id=test_user.id,
             title="Running Goal",
             description="Run 100 miles",
             target_value=100.0,
@@ -222,10 +219,10 @@ class TestGoals:
         assert data["current_value"] == 50.0
         assert data["progress_percentage"] == 50.0
     
-    def test_delete_goal(self, authorized_client, db_session):
+    def test_delete_goal(self, authorized_client, db_session, test_user):
         """Test deleting a goal."""
         goal = Goal(
-            user_id=1,
+            user_id=test_user.id,
             title="Temporary Goal",
             description="Will be deleted",
             target_value=100.0,

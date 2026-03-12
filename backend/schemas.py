@@ -1,3 +1,4 @@
+from datetime import date
 from datetime import datetime
 from typing import List
 from typing import Optional
@@ -88,7 +89,7 @@ class DailyVitalsUpdate(BaseModel):
 
 class DailyVitalsResponse(BaseModel):
     id: int
-    date: datetime
+    date: date
     sleep_hours: float
     water_glasses: int
     steps: int

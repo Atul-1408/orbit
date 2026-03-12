@@ -1,7 +1,8 @@
 """Tests for analytics endpoints."""
 
-import pytest
 from datetime import datetime
+from datetime import timedelta
+
 from fastapi import status
 
 from backend.models import JournalEntry
@@ -44,23 +45,21 @@ class TestDashboardMetrics:
         assert isinstance(data["mood_trend_7d"], list)
     
     def test_get_dashboard_metrics_unauthorized(self, client):
-        """Test dashboard without authentication (public endpoint)."""
-        # Note: Currently analytics endpoints don't require auth
-        # This test documents current behavior
+        """Test dashboard requires authentication."""
         response = client.get("/api/v1/analytics/dashboard")
-        
-        # Returns 200 with empty/default data
-        assert response.status_code == status.HTTP_200_OK
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 class TestTrendAnalysis:
     """Test trend analysis endpoints."""
 
-    def test_get_mood_trend(self, authorized_client, db_session):
+    def test_get_mood_trend(self, authorized_client, db_session, test_user):
         """Test getting mood trend analysis."""
         # Add some test journal entries
         for i in range(7):
             entry = JournalEntry(
+                user_id=test_user.id,
                 date=datetime.now().replace(hour=12, minute=0, second=0) - timedelta(days=i),
                 content=f"Test entry {i}",
                 mood="neutral",
@@ -84,11 +83,12 @@ class TestTrendAnalysis:
         assert "change_percentage" in data
         assert data["metric"] == "mood"
     
-    def test_get_finance_trend(self, authorized_client, db_session):
+    def test_get_finance_trend(self, authorized_client, db_session, test_user):
         """Test getting finance trend analysis."""
         # Add some test transactions
         for i in range(5):
             txn = Transaction(
+                user_id=test_user.id,
                 title=f"Test transaction {i}",
                 amount=100.0 + (i * 10),
                 type="expense" if i % 2 == 0 else "income",
@@ -107,12 +107,12 @@ class TestTrendAnalysis:
         data = response.json()
         assert data["metric"] == "finance"
     
-    def test_get_sleep_trend(self, authorized_client, db_session):
+    def test_get_sleep_trend(self, authorized_client, db_session, test_user):
         """Test getting sleep trend analysis."""
         # Add some test vitals
         for i in range(7):
             vital = DailyVitals(
-                user_id=1,
+                user_id=test_user.id,
                 date=(datetime.now().date() - timedelta(days=i)),
                 sleep_hours=7.5 - (i * 0.2),
                 water_glasses=8,
@@ -143,10 +143,11 @@ class TestTrendAnalysis:
 class TestExportData:
     """Test data export functionality."""
 
-    def test_export_journal_csv(self, authorized_client, db_session):
+    def test_export_journal_csv(self, authorized_client, db_session, test_user):
         """Test exporting journal data to CSV."""
         # Add test journal entry
         entry = JournalEntry(
+            user_id=test_user.id,
             date=datetime.now(),
             content="Test journal entry for export",
             mood="happy",
@@ -173,10 +174,11 @@ class TestExportData:
         assert response.headers["content-type"] == "text/csv; charset=utf-8"
         assert "Content-Disposition" in response.headers
     
-    def test_export_finance_csv(self, authorized_client, db_session):
+    def test_export_finance_csv(self, authorized_client, db_session, test_user):
         """Test exporting finance data to CSV."""
         # Add test transaction
         txn = Transaction(
+            user_id=test_user.id,
             title="Test Expense",
             amount=50.0,
             type="expense",
@@ -248,6 +250,3 @@ class TestWellnessCorrelations:
         data = response.json()
         assert data["period"] == "weekly"
 
-
-# Import timedelta for the tests
-from datetime import timedelta

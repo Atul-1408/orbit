@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:orbit/main.dart';
 import 'package:orbit/core/dio_provider.dart';
-import 'package:orbit/features/auth/data/auth_repository.dart';
 
 void main() {
   testWidgets('App starts and redirects to Login screen', (WidgetTester tester) async {

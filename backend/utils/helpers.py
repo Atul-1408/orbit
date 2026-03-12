@@ -18,15 +18,16 @@ def calculate_date_range(period: str) -> tuple[datetime, datetime]:
         Tuple of (start_date, end_date)
     """
     end_date = datetime.now()
-    
-    if period == "today":
+    normalized_period = period.lower().strip()
+
+    if normalized_period in {"today", "daily", "day"}:
         start_date = end_date.replace(hour=0, minute=0, second=0, microsecond=0)
-    elif period == "week":
+    elif normalized_period in {"week", "weekly"}:
         start_date = end_date - timedelta(days=end_date.weekday())
         start_date = start_date.replace(hour=0, minute=0, second=0, microsecond=0)
-    elif period == "month":
+    elif normalized_period in {"month", "monthly"}:
         start_date = end_date.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    elif period == "year":
+    elif normalized_period in {"year", "yearly", "annual"}:
         start_date = end_date.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
     else:  # 'all'
         start_date = datetime(2000, 1, 1)
