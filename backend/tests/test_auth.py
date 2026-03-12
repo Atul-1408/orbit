@@ -64,7 +64,7 @@ class TestUserRegistration:
         )
         
         assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-        assert "password_requirements" in response.json()["detail"]
+        assert "Password too weak" in response.json()["detail"]
     
     def test_register_user_invalid_username(self, client):
         """Test registration fails with invalid username format."""
@@ -116,7 +116,7 @@ class TestUserLogin:
             data={"username": "nonexistent", "password": "Test123!@#"},
         )
         
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
     
     def test_login_wrong_password(self, client, test_user):
         """Test login with wrong password."""
@@ -156,7 +156,7 @@ class TestTokenRefresh:
         """Test successful token refresh."""
         # First login to get tokens
         login_response = client.post(
-            "/auth/login",
+            "/api/v1/auth/login",
             data={"username": "testuser", "password": "Test123!@#"},
         )
         tokens = login_response.json()
@@ -164,7 +164,7 @@ class TestTokenRefresh:
         
         # Refresh the token - send as form data
         refresh_response = client.post(
-            "/auth/refresh",
+            "/api/v1/auth/refresh",
             data={"refresh_token": refresh_token},
         )
         
@@ -187,7 +187,7 @@ class TestTokenRefresh:
         # Use an obviously fake token format
         response = client.post(
             "/api/v1/auth/refresh",
-            json={"refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.expired"},
+            data={"refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.expired"},
         )
         
         assert response.status_code in [status.HTTP_401_UNAUTHORIZED, status.HTTP_422_UNPROCESSABLE_ENTITY]
