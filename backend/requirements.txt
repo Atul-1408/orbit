@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+textblob
+python-jose[cryptography]
+passlib[bcrypt]
+pydantic[email]
+pytest
+pytest-asyncio
+httpx
+reportlab
+pandas
+python-dotenv
+sentry-sdk[fastapi]
